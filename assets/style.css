@@ -431,3 +431,36 @@ dl.meta dd{margin:0;color:var(--ink-2)}
 /* 発信一覧：日付列は折り返さず、内容ぴったりの幅にする */
 table.media-table th:nth-child(1),
 table.media-table td:nth-child(1){white-space:nowrap;width:1%}
+
+/* 余白を抑え、記録の本文と既存の配色は保つ */
+.header-inner{padding-top:8px;padding-bottom:8px}
+.hero{padding:28px 0 26px}
+.hero .kicker{margin-bottom:6px}.hero h1{font-size:2rem;margin-bottom:6px}
+.hero .period{margin-top:10px;padding:3px 12px}
+main{padding:20px 0 40px}.section{margin-bottom:26px}
+.page-head{margin-bottom:16px}.breadcrumb{margin:10px 0}
+.menu-grid{gap:10px;margin-bottom:24px}.menu-card{padding:14px 16px}
+.menu-card h2{margin:2px 0 4px}.menu-card .go{margin-top:5px}
+.stats{gap:8px;margin-bottom:22px}.stat{padding:10px 14px}
+.entry{padding:12px 16px;margin-bottom:9px}.lineup{padding:10px 14px;margin-bottom:7px}
+.account{padding:6px 14px}.toolbar{padding:8px 0;margin-bottom:10px}
+thead th,tbody td{padding:7px 10px}
+.records-link{margin:0 0 16px;font-size:.9rem}
+.records-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.records-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.records-tools label{font-size:.84rem;font-weight:bold}
+.records-tools .search{max-width:34rem}
+.record{background:var(--paper);border-bottom:1px solid var(--line-2)}
+.record summary{cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:8px 12px;line-height:1.5}
+.record summary::before{content:'▸';color:var(--red-700)}
+.record[open] summary::before{content:'▾'}
+.record summary:hover{background:var(--red-050)}
+.record-date{color:var(--red-700);font-size:.82rem;white-space:nowrap}
+.record strong{font-size:.9rem;overflow-wrap:anywhere}
+.record dl{margin:0;padding:0 14px 10px 28px;font-size:.86rem}
+.record-field{display:flex;gap:12px;border-top:1px solid var(--line-2);padding:5px 0}
+.record-field dt{flex:0 0 10em;color:var(--muted)}
+.record-field dd{margin:0;overflow-wrap:anywhere}
+.records-pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin:16px 0}
+.records-pagination button:disabled{opacity:.5;cursor:default}
+@media(max-width:720px){.hero{padding:22px 0}.hero h1{font-size:1.6rem}.record-field{display:block}.record-field dd{margin-top:2px}.record summary{gap:6px}.record-date{white-space:normal;flex:0 0 7em}}

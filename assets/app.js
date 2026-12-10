@@ -16,7 +16,8 @@
       { id: 'events',      href: 'events.html',      label: 'イベント' },
       { id: 'songs',       href: 'songs.html',       label: '楽曲' },
       { id: 'discography', href: 'discography.html', label: 'ディスコグラフィー' },
-      { id: 'media',       href: 'media.html',       label: 'メディア' }
+      { id: 'media',       href: 'media.html',       label: 'メディア' },
+      { id: 'records',     href: 'records.html?sheet=グッズ', label: 'グッズ・記録一覧' }
     ],
     footerNote: '本サイトはファンによる非公式の活動記録アーカイブです。掲載内容は公開情報をもとに整理しています。'
   };
@@ -237,10 +238,11 @@
     var dc = (window.KOTTO_DISCOGRAPHY || {}).albums || [];
     var md = (window.KOTTO_MEDIA || {}).media || [];
     var pf = window.KOTTO_PROFILE || {};
-    var mediaCount = md.reduce(function (a, m) { return a + (m.items ? m.items.length : 0); }, 0);
+    var sheet = window.KOTTO_SHEET || {};
+    var mediaCount = sheet['メディア'] ? sheet['メディア'].rows.length : md.reduce(function (a, m) { return a + (m.items ? m.items.length : 0); }, 0);
 
     setHtml('stats',
-      stat(ev.length, '件', 'イベント / 配信 記録') +
+      stat(sheet['イベント出演情報'] ? sheet['イベント出演情報'].rows.length : ev.length, '件', 'イベント / 配信 記録') +
       stat((sg.originals || []).length, '曲', 'オリジナル楽曲') +
       stat((sg.covers || []).length, '曲', 'カバー・披露楽曲') +
       stat(dc.length, '作品', '音源リリース') +
@@ -626,7 +628,7 @@
       byYear[y].push(it);
     });
     return years.map(function (y, i) {
-      return '<details class="year-group"' + (i === years.length - 1 ? ' open' : '') + '>' +
+      return '<details class="year-group">' +
         '<summary>' + esc(y === 'その他' ? y : y + '年') +
         '<span class="count">' + byYear[y].length + ' 本</span></summary>' +
         tbl(byYear[y]) + '</details>';
