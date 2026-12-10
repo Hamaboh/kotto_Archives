@@ -527,3 +527,18 @@ thead th{letter-spacing:.035em}
   .section > h2{font-size:1.1rem}
 }
 @media(prefers-reduced-motion:reduce){.menu-card,.chip{transition:none}}
+
+/* 一覧の絞り込みとページ先頭への移動 */
+.catalog-controls{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.catalog-controls label{display:flex;flex-direction:column;gap:3px;color:var(--ink-2);font-size:.78rem;font-weight:700}
+.catalog-controls label[hidden]{display:none}
+.catalog-controls select,.catalog-controls input{font:inherit;font-size:.88rem;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:3px;min-height:36px;padding:6px 9px}
+.catalog-controls .search{min-width:180px;flex:auto}
+.catalog-controls select:focus-visible,.catalog-controls input:focus-visible{outline:2px solid var(--gold-500);outline-offset:1px}
+#catalog-count{margin:4px 0 10px}
+.floating-top{position:fixed;right:20px;bottom:20px;z-index:70;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--red-700);color:#fff;box-shadow:var(--shadow-hover);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility .15s}
+.floating-top.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+.floating-top:hover,.floating-top:focus{background:var(--red-800);color:#fff}
+.floating-top:focus-visible{outline:2px solid var(--gold-500);outline-offset:3px}
+.floating-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:720px){.catalog-controls label{max-width:100%}.floating-top{right:14px;bottom:14px}}

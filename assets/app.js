@@ -12,12 +12,11 @@
     sub: '琴山しずく 活動記録',
     nav: [
       { id: 'home',        href: 'index.html',       label: 'トップ' },
-      { id: 'history',     href: 'history.html',     label: '沿革' },
       { id: 'events',      href: 'events.html',      label: 'イベント' },
       { id: 'songs',       href: 'songs.html',       label: '楽曲' },
       { id: 'discography', href: 'discography.html', label: 'ディスコグラフィー' },
       { id: 'media',       href: 'media.html',       label: 'メディア' },
-      { id: 'records',     href: 'records.html?sheet=グッズ', label: 'グッズ・記録一覧' }
+      { id: 'goods',       href: 'goods.html',       label: 'グッズ' }
     ],
     footerNote: '本サイトはファンによる非公式の活動記録アーカイブです。掲載内容は公開情報をもとに整理しています。'
   };
@@ -60,7 +59,6 @@
         '<ul class="fnav">' + nav + '</ul>' +
         '<p>' + esc(SITE.footerNote) + '</p>' +
         '<p>&copy; ' + new Date().getFullYear() + ' ' + esc(SITE.title) + '</p>' +
-        '<a class="to-top" href="#top">▲ ページ上部へ</a>' +
       '</div>';
 
     function setHeaderHeight() {
@@ -243,9 +241,9 @@
 
     setHtml('stats',
       stat(sheet['イベント出演情報'] ? sheet['イベント出演情報'].rows.length : ev.length, '件', 'イベント / 配信 記録') +
-      stat((sg.originals || []).length, '曲', 'オリジナル楽曲') +
-      stat((sg.covers || []).length, '曲', 'カバー・披露楽曲') +
-      stat(dc.length, '作品', '音源リリース') +
+      stat(sheet['楽曲情報'] ? sheet['楽曲情報'].rows.filter(function(r) { return r[4] === 'オリジナル'; }).length : (sg.originals || []).length, '曲', 'オリジナル楽曲') +
+      stat(sheet['楽曲情報'] ? sheet['楽曲情報'].rows.filter(function(r) { return r[4] === 'カバー'; }).length : (sg.covers || []).length, '曲', 'カバー・披露楽曲') +
+      stat(sheet['ディスコグラフィー'] ? sheet['ディスコグラフィー'].rows.length : dc.length, '作品', '音源リリース') +
       stat(mediaCount, '本', 'メディア発信記録'));
 
     /* 活動期間はプロフィールの記載を優先し、無ければイベント記録の最初と最後から算出 */
@@ -685,7 +683,10 @@
   document.addEventListener('DOMContentLoaded', function () {
     chrome();
     var p = document.body.getAttribute('data-page');
-    if (pages[p]) { try { pages[p](); } catch (err) { console.error(err); } }
+    if (p === 'home' && pages[p]) { try { pages[p](); } catch (err) { console.error(err); } }
+    var topButton = document.createElement('a'); topButton.href = '#top'; topButton.className = 'floating-top'; topButton.setAttribute('aria-label', 'ページトップへ戻る'); topButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v12"/></svg>'; document.body.appendChild(topButton);
+    function updateTopButton() { topButton.classList.toggle('is-visible', window.scrollY > 0); }
+    window.addEventListener('scroll', updateTopButton, {passive:true}); updateTopButton();
   });
 
   window.KOTTO = { esc: esc, jpDate: jpDate, SITE: SITE };

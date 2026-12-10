@@ -1,0 +1,91 @@
+(function () {
+  'use strict';
+  var data = window.KOTTO_SHEET || {};
+  var page = document.body.dataset.page;
+  var names = {events:'イベント出演情報',songs:'楽曲情報',media:'メディア',goods:'グッズ',discography:'ディスコグラフィー'};
+  if (!names[page] || !data[names[page]]) return;
+  var esc = window.KOTTO.esc, sheet = data[names[page]], root = document.getElementById('catalog');
+  var rows = sheet.rows, headers = sheet.headers, eventRows = data['イベント出演情報'].rows;
+  var eventsByTime = {};
+  eventRows.forEach(function(r,i) { if (r[2]) eventsByTime[r[2]] = {row:r,id:'event-'+(i+1)}; });
+  var pageIndex = 0, pageSize = 1000;
+  function field(row,name) { var i = headers.indexOf(name); return i < 0 ? '' : row[i] || ''; }
+  function url(v) { return /^https?:\/\/[^\s]+$/i.test(v); }
+  function display(v) { if (url(v)) return '<a href="'+esc(v)+'" target="_blank" rel="noopener noreferrer">'+esc(v)+'</a>'; return esc(v).replace(/\n/g,'<br>'); }
+  function yen(v) { return /^-?\d+(?:\.\d+)?$/.test(v) ? '¥'+Number(v).toLocaleString('ja-JP') : v; }
+  function eventLink(v) { var e=eventsByTime[v]; return e ? '<a href="events.html#'+esc(e.id)+'">'+esc(e.row[3])+'</a>' : esc(v); }
+  function detail(label,html) { return html ? '<div class="record-field"><dt>'+esc(label)+'</dt><dd>'+html+'</dd></div>' : ''; }
+  function unique(name) { var i=headers.indexOf(name), vals=[]; rows.forEach(function(r) { (r[i]||'').split(/,\s*\n/).forEach(function(v) { if(v && vals.indexOf(v)<0) vals.push(v); }); }); return vals.sort(); }
+  function options(values,all) { return '<option value="">'+esc(all || 'すべて')+'</option>'+values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join(''); }
+  function select(id,label,values) { return '<label>'+esc(label)+' <select id="'+id+'">'+options(values)+'</select></label>'; }
+  function yesNo(id,label) { return select(id,label,['はい','いいえ']); }
+  var controls = '';
+  if(page==='events') controls = '<label>検索対象 <select id="search-field"><option value="公演名">タイトル</option><option value="会場">会場</option></select></label><label>キーワード <input class="search" type="search" id="keyword" placeholder="キーワードを入力"></label>'+
+    '<label>日付 <select id="date-mode"><option value="">指定なし</option><option value="after">より後</option><option value="before">より前</option><option value="onbefore">以前</option><option value="onafter">以降</option><option value="range">期間</option></select></label><label id="date-first-wrap" hidden>基準日 <input type="date" id="date-first"></label><label id="date-last-wrap" hidden>終了日 <input type="date" id="date-last"></label>'+
+    '<label>公演状況 <select id="event-status"><option value="active">開催予定・開催済</option><option value="all">すべて</option><option value="postponed">延期</option><option value="cancelled">中止</option></select></label>'+
+    yesNo('host','主催')+yesNo('produce','生誕/プロデュース公演')+yesNo('travel','遠征')+yesNo('stream','配信');
+  if(page==='songs') controls=select('form','活動形態',unique('披露形態'))+select('type','種別',unique('種別'))+'<label>キーワード <input class="search" type="search" id="keyword" placeholder="楽曲名・アーティストなど"></label>';
+  if(page==='media') controls=select('category','分類',headers.slice(7))+'<label>キーワード <input class="search" type="search" id="keyword" placeholder="タイトルなど"></label>';
+  if(page==='goods'||page==='discography') controls='<label>キーワード <input class="search" type="search" id="keyword" placeholder="名称など"></label>';
+  root.innerHTML='<div class="catalog-controls">'+controls+'</div><p id="catalog-count" class="result-count" aria-live="polite"></p><div id="catalog-list"></div><div id="catalog-pages" class="records-pagination"></div>';
+  var list=root.querySelector('#catalog-list'), count=root.querySelector('#catalog-count'), pages=root.querySelector('#catalog-pages');
+  function val(id) { var el=document.getElementById(id); return el ? el.value : ''; }
+  function matches(r) {
+    var keyword=val('keyword').trim().toLocaleLowerCase();
+    if(page==='events') {
+      var target=field(r,val('search-field')); if(keyword && target.toLocaleLowerCase().indexOf(keyword)<0) return false;
+      var st=val('event-status'), delayed=field(r,'延期')==='はい', cancelled=field(r,'中止')==='はい';
+      if(st==='active'&&(delayed||cancelled)) return false;
+      if(st==='postponed'&&!delayed || st==='cancelled'&&!cancelled) return false;
+      var filters=[['host','主催'],['produce','生誕/プロデュース公演'],['travel','遠征'],['stream','配信']];
+      if(filters.some(function(f){return val(f[0]) && field(r,f[1])!==val(f[0]);})) return false;
+      var d=field(r,'開演日時').slice(0,10).replace(/\//g,'-'), a=val('date-first'), b=val('date-last'), mode=val('date-mode');
+      if(mode && a && (!d || mode==='after'&&d<=a || mode==='before'&&d>=a || mode==='onbefore'&&d>a || mode==='onafter'&&d<a || mode==='range'&&d<a)) return false;
+      if(mode==='range'&&b&&(!d||d>b)) return false;
+      return true;
+    }
+    if(keyword && r.join(' ').toLocaleLowerCase().indexOf(keyword)<0) return false;
+    if(page==='songs') return (!val('form')||field(r,'披露形態').split(/,\s*\n/).indexOf(val('form'))>=0)&&(!val('type')||field(r,'種別')===val('type'));
+    if(page==='media') return !val('category')||field(r,val('category'))==='はい';
+    return true;
+  }
+  function render(r) {
+    var titleName=({events:'公演名',songs:'楽曲名',media:'タイトル',goods:'グッズ名',discography:'アルバム'})[page];
+    var dateName=({events:'開演日時',songs:'初披露日（開演日時）',media:'発信日',goods:'発売日',discography:'リリース日'})[page];
+    var id=page==='events'?' id="event-'+(rows.indexOf(r)+1)+'"':'';
+    var details='';
+    headers.forEach(function(h,i) {
+      var v=r[i]; if(!v) return;
+      if(page==='events' && (h==='延期'||h==='中止'||i>11)) return;
+      if(page==='media' && (i>6 || h==='アカウント名')) return;
+      if(page==='media'&&h==='媒体') { details+=detail('媒体／アカウント名',display([v,field(r,'アカウント名')].filter(Boolean).join('／'))); return; }
+      if((page==='media'||page==='goods')&&h==='開演日時') { details+=detail('イベントリンク',eventLink(v)); return; }
+      if((page==='goods'&&h==='価格') || (page==='events'&&h==='料金')) v=yen(v);
+      details+=detail(h,display(v));
+    });
+    if(page==='events') {
+      var setlist=data['セットリスト'].rows.filter(function(s){return s[0]===field(r,'開演日時');});
+      if(setlist.length) details+=detail('セットリスト',setlist.map(function(s){return esc([s[4],s[5],s[1],s[2],s[3], '統計対象：'+s[6], '限定披露：'+s[7]].filter(Boolean).join('｜'));}).join('<br>'));
+    }
+    return '<details class="record anchor-offset"'+id+'><summary><span class="record-date">'+esc(field(r,dateName))+'</span><strong>'+esc(field(r,titleName)||'名称未記入')+'</strong></summary><dl>'+details+'</dl></details>';
+  }
+  function draw() {
+    var selected=rows.filter(matches), max=Math.max(1,Math.ceil(selected.length/pageSize)); pageIndex=Math.min(pageIndex,max-1);
+    count.textContent=selected.length+'件'+(max>1?'（'+(pageIndex+1)+' / '+max+'ページ）':'');
+    list.innerHTML=selected.length ? selected.slice(pageIndex*pageSize,(pageIndex+1)*pageSize).map(render).join('') : '<p class="empty">該当する記録はありません。</p>';
+    pages.innerHTML=max>1 ? '<button type="button" class="chip" data-step="-1" '+(pageIndex===0?'disabled':'')+'>前へ</button><span>'+(pageIndex+1)+' / '+max+'</span><button type="button" class="chip" data-step="1" '+(pageIndex===max-1?'disabled':'')+'>次へ</button>' : '';
+  }
+  root.addEventListener('input',function(e){if(e.target.matches('input')){pageIndex=0;draw();}});
+  root.addEventListener('change',function(e){
+    if(e.target.id==='date-mode') {document.getElementById('date-first-wrap').hidden=!e.target.value;document.getElementById('date-last-wrap').hidden=e.target.value!=='range';}
+    pageIndex=0;draw();
+  });
+  pages.addEventListener('click',function(e){var b=e.target.closest('[data-step]');if(!b||b.disabled)return;pageIndex+=Number(b.dataset.step);draw();root.scrollIntoView({behavior:'smooth'});});
+  function showHash() {
+    if(page!=='events'||!/^#event-\d+$/.test(location.hash))return;
+    var n=Number(location.hash.slice(7))-1, r=rows[n];if(!r)return;
+    if(r[0]==='はい'||r[1]==='はい') document.getElementById('event-status').value='all';
+    pageIndex=0;draw(); var node=document.getElementById(location.hash.slice(1)); if(node){node.open=true;node.scrollIntoView();}
+  }
+  draw(); showHash(); window.addEventListener('hashchange',showHash);
+})();
