@@ -15,29 +15,26 @@
   function yen(v) { return /^-?\d+(?:\.\d+)?$/.test(v) ? '¥'+Number(v).toLocaleString('ja-JP') : v; }
   function eventLink(v) { var e=eventsByTime[v]; return e ? '<a href="events.html#'+esc(e.id)+'">'+esc(e.row[3])+'</a>' : esc(v); }
   function detail(label,html) { return html ? '<div class="record-field"><dt>'+esc(label)+'</dt><dd>'+html+'</dd></div>' : ''; }
-  function unique(name) { var i=headers.indexOf(name), vals=[]; rows.forEach(function(r) { (r[i]||'').split(/,\s*\n/).forEach(function(v) { if(v && vals.indexOf(v)<0) vals.push(v); }); }); return vals.sort(); }
   function options(values,all) { return '<option value="">'+esc(all || 'すべて')+'</option>'+values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join(''); }
   function select(id,label,values) { return '<label>'+esc(label)+' <select id="'+id+'">'+options(values)+'</select></label>'; }
   function yesNo(id,label) { return select(id,label,['はい','いいえ']); }
+  function statusSelect(id,label) { return '<label>'+esc(label)+' <select id="'+id+'"><option value="いいえ">いいえ</option><option value="はい">はい</option></select></label>'; }
+  var songForms = ['琴山しずく','琴山しずく弾き語り','琴山しずく生誕バンド「コットリアン」','琴山しずく TECHNO SET','DJ琴山しずく','hypermoshkotto'];
   var controls = '';
-  if(page==='events') controls = '<label>検索対象 <select id="search-field"><option value="公演名">タイトル</option><option value="会場">会場</option></select></label><label>キーワード <input class="search" type="search" id="keyword" placeholder="キーワードを入力"></label>'+
-    '<label>日付 <select id="date-mode"><option value="">指定なし</option><option value="after">より後</option><option value="before">より前</option><option value="onbefore">以前</option><option value="onafter">以降</option><option value="range">期間</option></select></label><label id="date-first-wrap" hidden>基準日 <input type="date" id="date-first"></label><label id="date-last-wrap" hidden>終了日 <input type="date" id="date-last"></label>'+
-    '<label>公演状況 <select id="event-status"><option value="active">開催予定・開催済</option><option value="all">すべて</option><option value="postponed">延期</option><option value="cancelled">中止</option></select></label>'+
-    yesNo('host','主催')+yesNo('produce','生誕/プロデュース公演')+yesNo('travel','遠征')+yesNo('stream','配信');
-  if(page==='songs') controls=select('form','活動形態',unique('披露形態'))+select('type','種別',unique('種別'))+'<label>キーワード <input class="search" type="search" id="keyword" placeholder="楽曲名・アーティストなど"></label>';
+  if(page==='events') controls = '<div class="event-filter-row"><span class="filter-label">検索</span><div class="event-search"><select id="search-field" aria-label="検索対象"><option value="公演名">公演名で検索</option><option value="会場">会場で検索</option></select><input class="search" type="search" id="keyword" aria-label="キーワード" placeholder="キーワードを入力"></div></div>'+
+    '<div class="event-filter-row"><span class="filter-label">日付</span><div class="event-date-controls"><label class="visually-hidden" for="date-first">基準日</label><input type="date" id="date-first" aria-label="基準日"><label class="visually-hidden" for="date-mode">日付の条件</label><select id="date-mode"><option value="onafter">以降</option><option value="onbefore">以前</option><option value="after">より後</option><option value="before">より前</option><option value="range">期間</option></select><label id="date-last-wrap" hidden>終了日 <input type="date" id="date-last"></label></div></div>'+
+    '<div class="event-filter-row event-other-filters"><span class="filter-label">その他</span>'+statusSelect('postponed','延期')+statusSelect('cancelled','中止')+yesNo('host','主催')+yesNo('produce','生誕/プロデュース公演')+yesNo('travel','遠征')+yesNo('stream','配信')+'</div>';
+  if(page==='songs') controls=select('form','活動形態',songForms)+select('type','種別',['オリジナル','カバー','アレンジ'])+'<label>キーワード <input class="search" type="search" id="keyword" placeholder="楽曲名・アーティストなど"></label>';
   if(page==='media') controls=select('category','分類',headers.slice(7))+'<label>キーワード <input class="search" type="search" id="keyword" placeholder="タイトルなど"></label>';
-  if(page==='goods'||page==='discography') controls='<label>キーワード <input class="search" type="search" id="keyword" placeholder="名称など"></label>';
-  root.innerHTML='<div class="catalog-controls">'+controls+'</div><p id="catalog-count" class="result-count" aria-live="polite"></p><div id="catalog-list"></div><div id="catalog-pages" class="records-pagination"></div>';
+  if(page==='goods') controls='<label>キーワード <input class="search" type="search" id="keyword" placeholder="名称など"></label>';
+  root.innerHTML=(controls ? '<div class="catalog-controls'+(page==='events'?' event-controls':'')+'">'+controls+'</div>' : '')+'<p id="catalog-count" class="result-count" aria-live="polite"></p><div id="catalog-list"></div><div id="catalog-pages" class="records-pagination"></div>';
   var list=root.querySelector('#catalog-list'), count=root.querySelector('#catalog-count'), pages=root.querySelector('#catalog-pages');
   function val(id) { var el=document.getElementById(id); return el ? el.value : ''; }
   function matches(r) {
     var keyword=val('keyword').trim().toLocaleLowerCase();
     if(page==='events') {
       var target=field(r,val('search-field')); if(keyword && target.toLocaleLowerCase().indexOf(keyword)<0) return false;
-      var st=val('event-status'), delayed=field(r,'延期')==='はい', cancelled=field(r,'中止')==='はい';
-      if(st==='active'&&(delayed||cancelled)) return false;
-      if(st==='postponed'&&!delayed || st==='cancelled'&&!cancelled) return false;
-      var filters=[['host','主催'],['produce','生誕/プロデュース公演'],['travel','遠征'],['stream','配信']];
+      var filters=[['postponed','延期'],['cancelled','中止'],['host','主催'],['produce','生誕/プロデュース公演'],['travel','遠征'],['stream','配信']];
       if(filters.some(function(f){return val(f[0]) && field(r,f[1])!==val(f[0]);})) return false;
       var d=field(r,'開演日時').slice(0,10).replace(/\//g,'-'), a=val('date-first'), b=val('date-last'), mode=val('date-mode');
       if(mode && a && (!d || mode==='after'&&d<=a || mode==='before'&&d>=a || mode==='onbefore'&&d>a || mode==='onafter'&&d<a || mode==='range'&&d<a)) return false;
@@ -61,7 +58,7 @@
       if(page==='media'&&h==='媒体') { details+=detail('媒体／アカウント名',display([v,field(r,'アカウント名')].filter(Boolean).join('／'))); return; }
       if((page==='media'||page==='goods')&&h==='開演日時') { details+=detail('イベントリンク',eventLink(v)); return; }
       if((page==='goods'&&h==='価格') || (page==='events'&&h==='料金')) v=yen(v);
-      details+=detail(h,display(v));
+      details+=detail(page==='songs'&&h==='URL'?'楽曲情報':h,display(v));
     });
     if(page==='events') {
       var setlist=data['セットリスト'].rows.filter(function(s){return s[0]===field(r,'開演日時');});
@@ -77,14 +74,15 @@
   }
   root.addEventListener('input',function(e){if(e.target.matches('input')){pageIndex=0;draw();}});
   root.addEventListener('change',function(e){
-    if(e.target.id==='date-mode') {document.getElementById('date-first-wrap').hidden=!e.target.value;document.getElementById('date-last-wrap').hidden=e.target.value!=='range';}
+    if(e.target.id==='date-mode') document.getElementById('date-last-wrap').hidden=e.target.value!=='range';
     pageIndex=0;draw();
   });
   pages.addEventListener('click',function(e){var b=e.target.closest('[data-step]');if(!b||b.disabled)return;pageIndex+=Number(b.dataset.step);draw();root.scrollIntoView({behavior:'smooth'});});
   function showHash() {
     if(page!=='events'||!/^#event-\d+$/.test(location.hash))return;
     var n=Number(location.hash.slice(7))-1, r=rows[n];if(!r)return;
-    if(r[0]==='はい'||r[1]==='はい') document.getElementById('event-status').value='all';
+    document.getElementById('postponed').value=r[0]||'いいえ';
+    document.getElementById('cancelled').value=r[1]||'いいえ';
     pageIndex=0;draw(); var node=document.getElementById(location.hash.slice(1)); if(node){node.open=true;node.scrollIntoView();}
   }
   draw(); showHash(); window.addEventListener('hashchange',showHash);
