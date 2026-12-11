@@ -56,13 +56,16 @@
       if(page==='events' && (h==='延期'||h==='中止'||i>11)) return;
       if(page==='media' && (i>6 || h==='アカウント名')) return;
       if(page==='media'&&h==='媒体') { details+=detail('媒体／アカウント名',display([v,field(r,'アカウント名')].filter(Boolean).join('／'))); return; }
-      if((page==='media'||page==='goods')&&h==='開演日時') { details+=detail('イベントリンク',eventLink(v)); return; }
+      if((page==='media'||page==='goods')&&h==='開演日時') { details+=detail(page==='media'?'関連イベント':'イベントリンク',eventLink(v)); return; }
       if((page==='goods'&&h==='価格') || (page==='events'&&h==='料金')) v=yen(v);
-      details+=detail(page==='songs'&&h==='URL'?'楽曲情報':h,display(v));
+      details+=detail(page==='songs'&&h==='URL'?'楽曲情報':page==='media'&&h==='URL'?'メディアURL':h,display(v));
     });
     var body = '<dl>'+details+'</dl>';
     if(page==='events') {
       var eventTime=field(r,'開演日時');
+      var mediaSheet=data['メディア'], mediaTimeIndex=mediaSheet.headers.indexOf('開演日時'), mediaUrlIndex=mediaSheet.headers.indexOf('URL');
+      var mediaUrls=eventTime && mediaTimeIndex>=0 && mediaUrlIndex>=0 ? mediaSheet.rows.filter(function(m){return m[mediaTimeIndex]===eventTime && url(m[mediaUrlIndex]||'');}).map(function(m){return display(m[mediaUrlIndex]);}) : [];
+      if(mediaUrls.length) details+=detail('メディアURL',mediaUrls.join('<br>'));
       var setlist=eventTime ? data['セットリスト'].rows.filter(function(s){return s[0]===eventTime;}) : [];
       var setlistHtml=setlist.length ? '<table><thead><tr><th scope="col">種別</th><th scope="col">曲順</th><th scope="col">楽曲名</th></tr></thead><tbody>'+setlist.map(function(s){
         return '<tr><td>'+esc(s[3]||'—')+'</td><td>'+esc(s[4]||'—')+'</td><td>'+esc(s[5]||'—')+'</td></tr>';
