@@ -60,11 +60,16 @@
       if((page==='goods'&&h==='価格') || (page==='events'&&h==='料金')) v=yen(v);
       details+=detail(page==='songs'&&h==='URL'?'楽曲情報':h,display(v));
     });
+    var body = '<dl>'+details+'</dl>';
     if(page==='events') {
-      var setlist=data['セットリスト'].rows.filter(function(s){return s[0]===field(r,'開演日時');});
-      if(setlist.length) details+=detail('セットリスト',setlist.map(function(s){return esc([s[4],s[5],s[1],s[2],s[3], '統計対象：'+s[6], '限定披露：'+s[7]].filter(Boolean).join('｜'));}).join('<br>'));
+      var eventTime=field(r,'開演日時');
+      var setlist=eventTime ? data['セットリスト'].rows.filter(function(s){return s[0]===eventTime;}) : [];
+      var setlistHtml=setlist.length ? '<table><thead><tr><th scope="col">種別</th><th scope="col">曲順</th><th scope="col">楽曲名</th></tr></thead><tbody>'+setlist.map(function(s){
+        return '<tr><td>'+esc(s[3]||'—')+'</td><td>'+esc(s[4]||'—')+'</td><td>'+esc(s[5]||'—')+'</td></tr>';
+      }).join('')+'</tbody></table>' : '<p class="event-setlist-empty">記録なし</p>';
+      body='<div class="event-detail-layout"><dl class="event-detail-fields">'+details+'</dl><section class="event-setlist" aria-label="セットリスト"><h3>セットリスト</h3>'+setlistHtml+'</section></div>';
     }
-    return '<details class="record anchor-offset"'+id+'><summary><span class="record-date">'+esc(field(r,dateName))+'</span><strong>'+esc(field(r,titleName)||'名称未記入')+'</strong></summary><dl>'+details+'</dl></details>';
+    return '<details class="record anchor-offset"'+id+'><summary><span class="record-date">'+esc(field(r,dateName))+'</span><strong>'+esc(field(r,titleName)||'名称未記入')+'</strong></summary>'+body+'</details>';
   }
   function draw() {
     var selected=rows.filter(matches), max=Math.max(1,Math.ceil(selected.length/pageSize)); pageIndex=Math.min(pageIndex,max-1);

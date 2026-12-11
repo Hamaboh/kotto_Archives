@@ -570,3 +570,15 @@ thead th{letter-spacing:.035em}
   .event-date-controls input[type="date"]{width:12.5em}
   .catalog-controls .event-search select{font-size:.72rem;padding-left:5px;padding-right:5px;max-width:52%}
 }
+
+/* イベント詳細とセットリスト */
+.event-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:0 14px 12px 28px}
+.record .event-detail-fields{min-width:0;margin:0;padding:0}
+.event-detail-fields .record-field dt{flex-basis:7em}
+.event-setlist{min-width:0;padding-top:5px}
+.event-setlist h3{margin:0 0 7px;font-size:.9rem;color:var(--red-800)}
+.event-setlist table{width:100%;min-width:0;table-layout:auto;font-size:.82rem}
+.event-setlist th,.event-setlist td{padding:6px 8px;white-space:normal;overflow-wrap:anywhere}
+.event-setlist th:nth-child(2),.event-setlist td:nth-child(2){white-space:nowrap;width:3.5em;text-align:center}
+.event-setlist-empty{margin:0;color:var(--muted);font-size:.85rem}
+@media(max-width:720px){.event-detail-layout{grid-template-columns:minmax(0,1fr);gap:12px;padding-left:20px}.event-detail-fields .record-field{display:flex}.event-detail-fields .record-field dt{flex:0 0 6em}.event-detail-fields .record-field dd{margin:0;min-width:0}}
