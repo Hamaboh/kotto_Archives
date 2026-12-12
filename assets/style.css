@@ -582,3 +582,8 @@ thead th{letter-spacing:.035em}
 .event-setlist th:nth-child(2),.event-setlist td:nth-child(2){white-space:nowrap;width:3.5em;text-align:center}
 .event-setlist-empty{margin:0;color:var(--muted);font-size:.85rem}
 @media(max-width:720px){.event-detail-layout{grid-template-columns:minmax(0,1fr);gap:12px;padding-left:20px}.event-detail-fields .record-field{display:flex}.event-detail-fields .record-field dt{flex:0 0 6em}.event-detail-fields .record-field dd{margin:0;min-width:0}}
+
+/* メディア一覧の媒体名 */
+body[data-page="media"] .record summary strong{flex:1;min-width:0}
+.record-platform{flex:0 1 auto;max-width:30%;margin-left:auto;text-align:right;overflow-wrap:anywhere;color:var(--muted);font-size:.8rem}
+@media(max-width:720px){body[data-page="media"] .record-date{flex-basis:6em}}

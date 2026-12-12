@@ -72,7 +72,8 @@
       }).join('')+'</tbody></table>' : '<p class="event-setlist-empty">記録なし</p>';
       body='<div class="event-detail-layout"><dl class="event-detail-fields">'+details+'</dl><section class="event-setlist" aria-label="セットリスト"><h3>セットリスト</h3>'+setlistHtml+'</section></div>';
     }
-    return '<details class="record anchor-offset"'+id+'><summary><span class="record-date">'+esc(field(r,dateName))+'</span><strong>'+esc(field(r,titleName)||'名称未記入')+'</strong></summary>'+body+'</details>';
+    var platform=page==='media' && field(r,'媒体') ? '<span class="record-platform" aria-label="媒体名: '+esc(field(r,'媒体'))+'">'+esc(field(r,'媒体'))+'</span>' : '';
+    return '<details class="record anchor-offset"'+id+'><summary><span class="record-date">'+esc(field(r,dateName))+'</span><strong>'+esc(field(r,titleName)||'名称未記入')+'</strong>'+platform+'</summary>'+body+'</details>';
   }
   function draw() {
     var selected=rows.filter(matches), max=Math.max(1,Math.ceil(selected.length/pageSize)); pageIndex=Math.min(pageIndex,max-1);
