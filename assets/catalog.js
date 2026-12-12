@@ -57,7 +57,7 @@
       if(page==='media' && (i>6 || h==='アカウント名')) return;
       if(page==='media'&&h==='媒体') { details+=detail('媒体／アカウント名',display([v,field(r,'アカウント名')].filter(Boolean).join('／'))); return; }
       if((page==='media'||page==='goods')&&h==='開演日時') { details+=detail(page==='media'?'関連イベント':'イベントリンク',eventLink(v)); return; }
-      if((page==='goods'&&h==='価格') || (page==='events'&&h==='料金')) v=yen(v);
+      if(((page==='goods'||page==='discography')&&h==='価格') || (page==='events'&&h==='料金')) v=yen(v);
       details+=detail(page==='songs'&&h==='URL'?'楽曲情報':page==='media'&&h==='URL'?'メディアURL':h,display(v));
     });
     var body = '<dl>'+details+'</dl>';
